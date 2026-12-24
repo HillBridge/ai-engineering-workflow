@@ -1,0 +1,7 @@
+{
+  "task": "import-items",
+  "revision": "fixture-only",
+  "round": "example-1",
+  "authors": ["sample-writer"],
+  "reviews": []
+}

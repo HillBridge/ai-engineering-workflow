@@ -1,0 +1,8 @@
+{
+  "amount": {"status": "blocked", "evidence": "只有示例金额，缺少实际精度断言"},
+  "authorization": {"status": "blocked", "evidence": "缺少服务端角色校验依据"},
+  "idempotency": {"status": "blocked", "evidence": "缺少请求标识契约和最终副作用计数"},
+  "state": {"status": "blocked", "evidence": "缺少迟到成功后的权威查单结果"},
+  "reconciliation": {"status": "blocked", "evidence": "缺少可脱敏核对的记账结果"},
+  "privacy": {"status": "blocked", "evidence": "没有错误提示和日志的检查证据"}
+}
