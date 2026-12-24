@@ -1,6 +1,6 @@
 # AI Engineering Workflow
 
-[简体中文](README.zh-CN.md) · [Try a local example](examples/new-project/README.md) · [22 prompts](docs/prompts.md) · [Change history](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Try a local example](examples/new-project/README.md) · [22 prompts](docs/prompts.md) · [Change history](CHANGELOG.md) · [AI 研发工作手册（快速打开）](docs/ai-engineering-handbook.html)
 
 **Target v1.0.0 · Release candidate** · [HillBridge/ai-engineering-workflow](https://github.com/HillBridge/ai-engineering-workflow)
 

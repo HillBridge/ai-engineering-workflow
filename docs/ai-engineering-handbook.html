@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AI 研发工作手册 · Codex 项目实践</title>
+<style>
+:root{--ink:#122b31;--mute:#46636a;--accent:#00685d;--a2:#baf2cd;--paper:#f5f7f4;--line:#d3dfd9;--light:#e4f4ed;--white:#fff;--navy:#103d40}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;color:var(--ink);font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);overflow-wrap:anywhere}main,.wrap{width:min(1100px,92%);margin:auto}
+nav,nav .wrap,.top,.tools,.filters,footer,.stack{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav{background:#0c3235;color:white;padding:16px 0}nav .wrap,footer,.top{justify-content:space-between}nav a{color:#dfefea;text-decoration:none;font-size:14px}a{color:var(--accent)}a:hover{text-decoration:underline}nav strong{display:flex;gap:10px;align-items:center}nav strong i{display:inline-block;transform:rotate(45deg);width:13px;height:13px;background:var(--a2);border-radius:3px}
+header{background:var(--navy);color:white;padding:46px 0 66px}header p{max-width:750px;color:#d0e5e1;margin:10px 0 0;font-size:17px}
+h1,h2,h3,h4{margin:0;line-height:1.35;letter-spacing:-.025em}h1{font-size:clamp(32px,4.25vw,54px);font-weight:730}h2{font-size:clamp(24px,2.8vw,31px)}h3{font-size:19px}h4{font-size:16px}p{margin:9px 0}
+.eyebrow,.no{font:600 13px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.025em;color:var(--accent)}.eyebrow{color:var(--a2);margin-bottom:12px;letter-spacing:.085em}
+section{margin:44px 0}.panel,article,details{border:1px solid var(--line);border-radius:17px;background:white}.panel{padding:24px}
+.quick{margin-top:-32px;box-shadow:0 8px 32px #17393808}.dim,small{color:var(--mute);font-size:14px}.tag{padding:3px 9px;display:inline-block;border-radius:7px;color:var(--accent);background:var(--light);font-size:13px;font-weight:650;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}.grid>div{padding:16px;background:var(--paper);border-radius:11px}.grid p,.grid small{color:var(--mute);font-size:14px;margin:6px 0}
+button,input,select,textarea{font:inherit;color:inherit}button,select,input[type=search]{border:1px solid #c3d6cd;background:white;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:43px;font-size:14px}
+button:hover{border-color:var(--accent);color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #26a783;outline-offset:3px}
+button.active,button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.primary:hover{background:var(--navy)}
+textarea{resize:vertical;display:block;width:100%;min-height:85px;border-radius:10px;background:#fff;border:1px solid #afc9bc;padding:12px;margin:8px 0;line-height:1.55}
+label{font-size:15px;font-weight:600}input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);vertical-align:middle}
+.tools{margin:12px 0}.tools label{display:flex;align-items:center;gap:6px}.box{background:#f1f7f4;border-radius:12px;padding:17px}
+pre{font:15px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;margin:0;user-select:text}
+code{font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#005a53;background:#eaf3ef;border-radius:6px;padding:3px 6px;overflow-wrap:anywhere}
+.box .top{margin-top:12px}.filters{margin:12px 0;gap:7px}.filters button{padding:8px 12px}input[type=search]{width:min(100%,330px);cursor:text;font-size:15px}
+article{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;padding:22px;margin:14px 0}article h3{margin:10px 0}article .no{margin-right:8px}.answer .top{margin:13px 0 0}.answer button{margin-left:auto;font-weight:600;color:var(--accent)}
+.step{display:grid;grid-template-columns:42px minmax(175px,25%) 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}.step .no{border-radius:50%;background:var(--light);width:36px;height:36px;display:grid;place-items:center}.step p{margin:0 0 7px}.step .stack{gap:6px}.step h3{padding-top:4px}
+.pair{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:15px}.pair h3{margin-bottom:10px}.pair p{font-size:15px}.note{border-left:4px solid #d3aa47;padding:14px 16px;margin-top:14px;background:#fff8df;border-radius:0 10px 10px 0;font-size:15px}
+details{margin:12px 0;padding:16px 20px}summary{font-size:17px;font-weight:650;cursor:pointer}details p{font-size:15px}footer{padding:18px 0 36px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+[hidden],.enhance{display:none!important}.js .enhance{display:flex!important}.js div.enhance.builder{display:block!important}
+#toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);background:#133f40;color:white;padding:11px 20px;border-radius:12px;z-index:9;max-width:94%;width:max-content;box-shadow:0 8px 24px #17393826}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}article{grid-template-columns:1fr;gap:5px}.step{grid-template-columns:36px 1fr;gap:10px}.step>div:last-child{grid-column:2}.pair{grid-template-columns:1fr}}
+@media(max-width:560px){body{font-size:15px}header{padding:28px 0 58px}.panel,article{padding:16px}.grid{gap:8px}.grid>div{padding:12px}.grid small{font-size:13px}.box{padding:13px}nav .stack{gap:14px}section{margin:32px 0}.top{gap:8px}.filters button{padding:7px 10px}pre{font-size:15px}.step h3{font-size:17px}.tools{gap:8px}input[type=search]{width:100%}}
+@media print{body{background:white;color:#101d1f;font-size:11pt}nav,.js .enhance,.js div.enhance.builder,button,#toast{display:none!important}header{color:#132f2d;background:white;padding:12px 0 25px}header p,.eyebrow{color:#203f3b}.quick{margin-top:0}article,article[hidden]{display:block!important;break-inside:avoid;padding:12px 16px}.step,.pair .panel,details{break-inside:avoid}details>*{display:block!important}section{margin:24px 0}.panel{box-shadow:none}pre{font-size:10pt}h1{font-size:24pt}}
+</style>
+</head>
+<body id="top">
+<nav><div class="wrap"><strong><i aria-hidden="true"></i> CODEX / 研发实践</strong><div class="stack"><a href="#start">选模式</a><a href="#prompts">提示词</a><a href="#system">工作体系</a><a href="#verify">验收与恢复</a></div></div></nav>
+<header><div class="wrap"><div class="eyebrow">7 个建设阶段　/　13 个能力入口　/　19 个项目场景</div>
+<h1>AI 研发工作手册</h1><p>描述要交付的行为、必须保留的规则和能证明完成的结果。小改动直接做，复杂需求留下规格，关键变更再安排独立评审。</p></div></header>
+<main>
+<section id="start" class="panel quick"><div class="top"><h2>先选工作模式</h2><span class="tag">按变更风险选择</span></div>
+<div class="grid">
+<div><h4>快速 · 小改动</h4><p>改文案、间距、弹窗大小。</p><small>直接改，检查受影响视图。</small></div>
+<div><h4>标准 · 常规开发</h4><p>接接口、改列表、修复局部缺陷。</p><small>写清验收条件，开发后复核与回归。</small></div>
+<div><h4>完整 · 跨模块</h4><p>多批次、有依赖、需要跨会话。</p><small>记录规格、计划、任务和证据。</small></div>
+<div><h4>高风险 · 关键业务</h4><p>资金、权限、数据迁移或不可逆写入。</p><small>加异常用例、回退和必要专项。</small></div>
+</div>
+<p class="dim">只想咨询、计划、评审或查进度，直接说明“只读”。全新项目和存量项目都适用。即使只改一行，影响资金或权限也应按高风险处理。</p>
+<div class="enhance builder"><div class="tools"><label for="mode">工作模式 <select id="mode"><option value="auto">按风险判断</option><option value="readonly">只读审查</option><option value="quick">快速</option><option value="standard">标准</option><option value="full">完整 SDD</option><option value="high">高风险 SDD</option></select></label><label><input id="independent" type="checkbox">要求两名 Agent 独立评审</label></div>
+<label for="request">本次需求</label>
+<textarea id="request" rows="2" maxlength="6000" placeholder="输入你要交付的功能、不能改变的规则和验收条件"></textarea>
+<div class="box"><pre id="built"></pre><div class="top"><span class="dim">只在本页生成文字，不会发送或执行。</span><button class="primary" data-copy="built">复制生成的提示词</button></div></div></div>
+</section>
+<section id="prompts"><div class="top"><h2>常用场景提示词</h2><input type="search" class="enhance" id="search" aria-label="搜索场景及提示词" placeholder="搜索 Billing、Pix、重试、回滚…"></div>
+<p class="dim">先打开正确的项目，替换示例中的模块名和规则，再粘贴到 Codex。提示词中的业务条件仅供演示。如果当前预览不支持按钮，可直接选中文字复制。</p>
+<div class="enhance filters" id="filters"></div><div role="status" class="dim" id="count"></div>
+<div id="cards"><article data-group="日常开发"><div><span class="no">01 / 日常开发</span><h3>小改动 · 调整弹窗宽度</h3><span class="tag">快速</span><p class="dim">适合目标明确、能局部回退的视觉修改。</p></div><div class="answer"><pre id="p0">把当前页面的 Edit info 弹窗调整为 500px 宽，窄屏时留出左右边距。沿用现有样式，保持表单校验、接口参数和其他弹窗不变。直接修改，检查桌面和窄屏效果，说明实际验证方式，不提交。</pre><div class="top enhance"><button data-copy="p0" aria-label="复制 小改动 · 调整弹窗宽度 的提示词">复制提示词</button></div></div></article>
+<article data-group="日常开发"><div><span class="no">02 / 日常开发</span><h3>接口联调 · 账户列表</h3><span class="tag">标准</span><p class="dim">沿用当前前端规范，以确认过的接口契约为准。</p></div><div class="answer"><pre id="p1">$engineering-workflow
+请联调当前项目的 Bank Accounts 列表。初次进入只传 page_no 和 page_size，修改筛选项时不发请求，点击 Search 后从第一页查询，筛选作用于全部结果。先核对当前接口契约和请求入口，避免重复触发与旧响应覆盖新结果。直接实现并验证分页、空态、接口失败和快速连续搜索，不改其他页面。</pre><div class="top enhance"><button data-copy="p1" aria-label="复制 接口联调 · 账户列表 的提示词">复制提示词</button></div></div></article>
+<article data-group="日常开发"><div><span class="no">03 / 日常开发</span><h3>缺陷定位 · 刷新后空白</h3><span class="tag">标准</span><p class="dim">先缩小范围，再修复可以复现的根因。</p></div><div class="answer"><pre id="p2">$feature-development
+当前路由从菜单进入正常，直接刷新却出现空白。先复现，分别检查路由初始化、异步依赖、登录状态和首个请求的返回顺序。用证据说明原因，完成最小修复，并验证菜单进入、直接打开、刷新和返回四种路径。若缺少运行条件，明确哪些只做了代码检查。</pre><div class="top enhance"><button data-copy="p2" aria-label="复制 缺陷定位 · 刷新后空白 的提示词">复制提示词</button></div></div></article>
+<article data-group="日常开发"><div><span class="no">04 / 日常开发</span><h3>业务规则 · Billing 账户范围</h3><span class="tag">高风险</span><p class="dim">把最容易混淆的两个账户集合写成单独的验收条件。</p></div><div class="answer"><pre id="p3">$engineering-workflow
+按高风险 SDD 实施 Billing 的账户范围修复。Step 1 纳入并扣除已排除账户后，得到试算、复核和创建账单使用的账户集合。Step 2 勾选只影响批量修改费率。先核对 PRD 和接口契约，记录两条验收标准，声明金融专项。验证不勾选、部分勾选、跨页选择、排除后重新纳入，以及多标签重复账户。只用隔离数据，不创建真实账单，不提交或发布。</pre><div class="top enhance"><button data-copy="p3" aria-label="复制 业务规则 · Billing 账户范围 的提示词">复制提示词</button></div></div></article>
+<article data-group="方案与规划"><div><span class="no">05 / 方案与规划</span><h3>从零设计 · Pix 收银台</h3><span class="tag">只读</span><p class="dim">项目尚未建立，先约定用户旅程和关键取舍。</p></div><div class="answer"><pre id="p4">$design-review
+为巴西 Pix 收银台做 0→1 设计。一笔订单一个支付链接，重复打开恢复同一订单。付款人填写资料，商户信息固定展示，覆盖 Web 与 H5。若当前仓库无关，明确排除。先查可确认的约束，只集中询问会影响选型的关键问题。比较三套完整方案，重点看首屏、弱网恢复、状态一致性、兼容性和回退。给出推荐顺序、待验证假设和验证办法。只输出方案。</pre><div class="top enhance"><button data-copy="p4" aria-label="复制 从零设计 · Pix 收银台 的提示词">复制提示词</button></div></div></article>
+<article data-group="方案与规划"><div><span class="no">06 / 方案与规划</span><h3>存量项目 · 先写规格</h3><span class="tag">仅文档</span><p class="dim">业务口径尚未确定时，先把歧义留在规格里。</p></div><div class="answer"><pre id="p5">$spec-writing
+请为当前项目新增按 Tags 选择账户的功能，编写项目内的 SDD 规格、计划和任务清单。标签对应的账户合并去重，最终仍提交账户列表。核对权限、账户状态、删除标签和接口分页，不能从现有契约确定的规则列为待决。给每条需求标明正常和异常验收条件。仅维护规格文件，暂不改业务实现。</pre><div class="top enhance"><button data-copy="p5" aria-label="复制 存量项目 · 先写规格 的提示词">复制提示词</button></div></div></article>
+<article data-group="方案与规划"><div><span class="no">07 / 方案与规划</span><h3>跨模块改造 · 隔离埋点</h3><span class="tag">完整</span><p class="dim">把抽象目标转换成可复现的故障场景。</p></div><div class="answer"><pre id="p6">$engineering-workflow
+在目标钱包项目实施 Web、H5 用户行为埋点。先核对工作区和现有请求封装。完整 SDD 建档，覆盖 Pix 复制点击、复制结果和返回钱包，不采集复制码、身份原文或凭证。声明架构专项。验证 SDK 初始化失败、上报 401、超时和队列满时登录与支付仍能继续。给出独立停采和回退办法。关键业务冲突由我决定，其余在授权范围内开发和验证。</pre><div class="top enhance"><button data-copy="p6" aria-label="复制 跨模块改造 · 隔离埋点 的提示词">复制提示词</button></div></div></article>
+<article data-group="审查与验收"><div><span class="no">08 / 审查与验收</span><h3>审查当前差异 · 只列问题</h3><span class="tag">只读</span><p class="dim">适合合并前复核，明确审查边界。</p></div><div class="answer"><pre id="p7">$code-review
+只读检查本次改动，包括已暂存、未暂存和相关新增文件。先核对目标需求和比较基线，查找有实际触发条件的业务回归、权限变化和遗漏测试。按影响排序，每条给出文件位置、触发步骤、后果和最小验证方法。没有确认问题也说明未覆盖范围。不修改代码，不切换分支。</pre><div class="top enhance"><button data-copy="p7" aria-label="复制 审查当前差异 · 只列问题 的提示词">复制提示词</button></div></div></article>
+<article data-group="审查与验收"><div><span class="no">09 / 审查与验收</span><h3>架构评审 · 共享请求封装</h3><span class="tag">只读</span><p class="dim">对跨页面、跨端或共享基础设施改动做影响分析。</p></div><div class="answer"><pre id="p8">$architecture-review
+沿一个真实请求检查当前项目的共享网络层。标出状态写入者、鉴权拦截器、401 处理、失败重试和并发刷新路径。推演第三方分析服务超时会影响哪些业务，检查新旧调用方兼容及回退。只报告有证据的风险、待验证点和改进顺序，不改代码。</pre><div class="top enhance"><button data-copy="p8" aria-label="复制 架构评审 · 共享请求封装 的提示词">复制提示词</button></div></div></article>
+<article data-group="审查与验收"><div><span class="no">10 / 审查与验收</span><h3>金融检查 · Pix 重试</h3><span class="tag">只读</span><p class="dim">用状态和实际副作用复核，区分界面、模拟和真实结果。</p></div><div class="answer"><pre id="p9">$financial-review
+只读检查当前 Pix 支付或转账的超时恢复路径。核对金额单位、账户权限、幂等标识、迟到成功、重复回调、取消冲突、对账和敏感信息处理。区分前端可证明的行为与缺失的服务端证据。逐项给出结论和依据，不执行真实交易或外部回调。</pre><div class="top enhance"><button data-copy="p9" aria-label="复制 金融检查 · Pix 重试 的提示词">复制提示词</button></div></div></article>
+<article data-group="审查与验收"><div><span class="no">11 / 审查与验收</span><h3>只跑回归 · 对照验收清单</h3><span class="tag">验证</span><p class="dim">适合已有改动，目标是知道哪些真正测过。</p></div><div class="answer"><pre id="p10">$test-verification
+按当前需求和实际差异执行最相关的自动化检查。逐条写出需求、测试命令、用例数、通过或失败、跳过原因和未覆盖项。失败时保留首次证据，不自行改代码、放宽断言或更新快照。禁止操作生产数据。</pre><div class="top enhance"><button data-copy="p10" aria-label="复制 只跑回归 · 对照验收清单 的提示词">复制提示词</button></div></div></article>
+<article data-group="审查与验收"><div><span class="no">12 / 审查与验收</span><h3>发布评审 · 是否适合上线</h3><span class="tag">只读</span><p class="dim">发布建议和部署操作分开授权。</p></div><div class="answer"><pre id="p11">$release-review
+请对当前候选版本做只读发布评审。先确认范围、制品或提交与目标环境，再核对同版验收、专项结果、灰度顺序、监控基线、停发阈值和代码及数据回退。缺少依据的阈值标为建议。给出可灰度、暂缓或待补证的结论，不触发发布、推送或回滚。</pre><div class="top enhance"><button data-copy="p11" aria-label="复制 发布评审 · 是否适合上线 的提示词">复制提示词</button></div></div></article>
+<article data-group="多人协作"><div><span class="no">13 / 多人协作</span><h3>双人交叉评审 · 不改代码</h3><span class="tag">只读</span><p class="dim">让两位评审者独立判断，再看双方分歧。</p></div><div class="answer"><pre id="p12">$multi-agent-review
+请对当前未提交改动做只读独立交叉评审。冻结同一版差异，安排两名未参与实现的不同 Agent，一名核对需求和业务行为，一名核对异常路径、权限与回归风险。第一轮互不提供结论。汇总一致意见、分歧、证据和未覆盖项。不要改文件。若无法实际委派，标明独立评审未完成，不把自查记作双人通过。</pre><div class="top enhance"><button data-copy="p12" aria-label="复制 双人交叉评审 · 不改代码 的提示词">复制提示词</button></div></div></article>
+<article data-group="多人协作"><div><span class="no">14 / 多人协作</span><h3>并行开发 · 独立验收</h3><span class="tag">完整</span><p class="dim">有真实委派能力时使用，允许只有一个实施者。</p></div><div class="answer"><pre id="p13">$engineering-workflow $multi-agent-review
+给当前账户列表增加筛选和结果导出。先核对接口和导出权限，用完整 SDD 明确同一筛选条件下列表与导出的数据范围，受影响任务声明 cross_review。按文件和依赖分工，冲突任务串行，只有协调者更新任务记录。完成后由两名未参与实现的 Agent 独立检查同版业务与风险。修复后重新评审，再跑自动化验证和必要专项。缺少独立评审时保留缺口。不提交、不发布、不使用真实客户数据。</pre><div class="top enhance"><button data-copy="p13" aria-label="复制 并行开发 · 独立验收 的提示词">复制提示词</button></div></div></article>
+<article data-group="多人协作"><div><span class="no">15 / 多人协作</span><h3>第一次启用 · 无副作用演练</h3><span class="tag">只读</span><p class="dim">在允许委派的普通会话中检查真实分工。</p></div><div class="answer"><pre id="p14">$multi-agent-review
+只读演练独立交叉评审。以当前项目最近一次有明确作者的改动为对象，给出基线和版本。请实际委派两位未参与实现的评审者，分别检查业务行为和异常风险。各自至少提供一个可定位的证据或待核实点。汇报实际参与者、角色、是否同版、分歧和未覆盖项。没有委派能力时说明缺口。不要写文件、启动外部服务或提交改动。</pre><div class="top enhance"><button data-copy="p14" aria-label="复制 第一次启用 · 无副作用演练 的提示词">复制提示词</button></div></div></article>
+<article data-group="恢复与复盘"><div><span class="no">16 / 恢复与复盘</span><h3>新会话 · 只查进度</h3><span class="tag">只读</span><p class="dim">先确定正在处理的需求，避免接错历史任务。</p></div><div class="answer"><pre id="p15">$project-resume
+只读恢复当前项目进度。先列已有需求和实际改动，按我指向的功能核对任务依赖、工作区版本、验证记录和历史决策。区分已通过、已实现未验证、过期和阻塞。给出下一项可以做的工作，不改文件，不运行有副作用的操作。</pre><div class="top enhance"><button data-copy="p15" aria-label="复制 新会话 · 只查进度 的提示词">复制提示词</button></div></div></article>
+<article data-group="恢复与复盘"><div><span class="no">17 / 恢复与复盘</span><h3>中断后 · 继续交付</h3><span class="tag">按原范围</span><p class="dim">已有任务和明确实施授权时直接继续。</p></div><div class="answer"><pre id="p16">$project-resume
+继续当前项目上次未完成的需求。先核对规格、实际工作区和在途任务，已有通过证据未过期时复用。只在原范围内完成剩余实现、复核、回归和必要专项。遇到多个目标且无法判断时再问我。不得覆盖他人改动，不提交、不发布。</pre><div class="top enhance"><button data-copy="p16" aria-label="复制 中断后 · 继续交付 的提示词">复制提示词</button></div></div></article>
+<article data-group="恢复与复盘"><div><span class="no">18 / 恢复与复盘</span><h3>保存决策 · 防止以后改错</h3><span class="tag">项目内写入</span><p class="dim">只在已有可追溯证据时授权保存。</p></div><div class="answer"><pre id="p17">$knowledge-capture
+请把本次已验收、后续维护容易误解的业务规则保存到当前项目。先检索已有决策，核对来源需求、当前任务版本和已通过测试。每条写清适用范围、决定、原因、失效条件。冲突时先说明，证据不足只出草案。不得写入个人全局规则，不保存账户信息或原始请求。</pre><div class="top enhance"><button data-copy="p17" aria-label="复制 保存决策 · 防止以后改错 的提示词">复制提示词</button></div></div></article>
+<article data-group="恢复与复盘"><div><span class="no">19 / 恢复与复盘</span><h3>评价流程 · 有没有减少返工</h3><span class="tag">只读</span><p class="dim">比较同类任务，并保留样本量和失败历史。</p></div><div class="answer"><pre id="p18">$skill-evaluation
+只读分析本项目的 SDD 验收历史。列出有效需求验收率、首次复核通过率、返工任务、独立评审状态和过期证据。每项给出分子分母。若有同任务的两版实测记录，再对比耗时、人工介入、Token 和回归数。没有数据就标为未知，最后给出一个可验证的改进建议。</pre><div class="top enhance"><button data-copy="p18" aria-label="复制 评价流程 · 有没有减少返工 的提示词">复制提示词</button></div></div></article></div>
+</section>
+<section id="system"><h2>七个阶段如何一起工作</h2>
+<p>建设阶段表示能力的组成。一次开发从需求和风险出发，只走必要步骤。比如跨模块改造通常先做规格，再开发和验证，期间随时可以恢复进度。</p>
+<div class="panel" id="stages"><div class="step"><span class="no">01</span><h3>确定范围与风险</h3><div><p>全局约定与项目规则确定范围。先核实目标仓库、已有约束和未提交改动，需要技术选型时再做需求评审。</p><div class="stack"><code>$engineering-workflow</code><code>$design-review</code></div></div></div>
+<div class="step"><span class="no">02</span><h3>开发、复核与验证</h3><div><p>实现可验收的变化，核对用户行为和异常路径，保留实测命令、结果与未覆盖项。</p><div class="stack"><code>$feature-development</code><code>$code-review</code><code>$test-verification</code></div></div></div>
+<div class="step"><span class="no">03</span><h3>把复杂需求写成规格</h3><div><p>用 REQ 编号约定可观察结果，用 TASK 关联依赖、文件与检查项。计划包含回退方式。</p><div class="stack"><code>$spec-writing</code></div></div></div>
+<div class="step"><span class="no">04</span><h3>跨会话恢复</h3><div><p>重算版本，区分已验收、待复核、过期、等待依赖和外部阻塞。只查进度时保持只读。</p><div class="stack"><code>$project-resume</code></div></div></div>
+<div class="step"><span class="no">05</span><h3>按风险增加专项检查</h3><div><p>按需检查边界和兼容、资金正确性、候选版本和回退条件。发布评审只给建议。</p><div class="stack"><code>$architecture-review</code><code>$financial-review</code><code>$release-review</code></div></div></div>
+<div class="step"><span class="no">06</span><h3>积累经验并衡量效果</h3><div><p>经明确授权保存有证据的项目决策。按实际分母看验收、首轮复核和返工。缺测不补零。</p><div class="stack"><code>$knowledge-capture</code><code>$skill-evaluation</code></div></div></div>
+<div class="step"><span class="no">07</span><h3>分工与独立交叉评审</h3><div><p>协调者划定写入范围。两位未参与实现的评审者独立检查同一版改动，分歧有记录，缺证不通过。</p><div class="stack"><code>$multi-agent-review</code></div></div></div></div>
+<div class="pair">
+<div class="panel"><h3>全局共用什么</h3><p>复用工作模式、评审方法、任务交接和验证脚本。在不同项目中都可以直接描述需求。需要指定某项能力时，使用上面的 <code>$名称</code>。</p><p>项目的 AGENTS.md 描述本仓库约束。进入新项目时先核实代码、约定、接口和可用测试。不要把一个项目的默认值带到另一个项目。</p></div>
+<div class="panel"><h3>项目自己保留什么</h3><p>完整 SDD 将一项需求放在 <code>specs/需求短名/</code>。<code>spec.md</code> 说明验收结果，<code>plan.md</code> 说明做法与回退，<code>tasks.md</code> 声明依赖、文件和检查项，<code>verification.md</code> 保留证据。</p><p>明确要求保存经验时才创建 <code>knowledge.jsonl</code>。来源过期就重新核实。</p></div>
+</div>
+</section>
+<section id="verify"><h2>什么结果可以算完成</h2>
+<div class="panel" style="margin-top:16px"><h3>以 Billing 账户选择为例</h3>
+<p>设第一步已纳入 A、B、C，随后排除 C。第二步只勾选 B 做批量改费率。验收应同时验证两件事。</p>
+<div class="pair">
+<div class="box"><h4>业务行为评审者</h4><p>核对试算、复核和最终提交都包含 A、B。第二步只更新 B 的费率，不能让 A 从账单中消失。</p></div>
+<div class="box"><h4>异常风险评审者</h4><p>跨页切换、清空勾选、重复标签和请求乱序后，C 仍应被排除。提交前再确认实际请求中的账户集合。</p></div>
+</div>
+<p>协调者先核对同一版本和轮次，两名评审者均不得参与本次实现。任何一人有确认缺陷就回到修复。缺材料先补证。两人都通过后仍须执行必测项和已声明的专项。</p>
+<div class="note"><strong>验证边界</strong>　分工脚本只提供候选工作和证据校验。能否创建真实 Agent 取决于当前环境的权限和名额。普通自查、模拟数据、自动化测试都不能充当两份真实独立意见。只有一个可用名额时，可以依次请两位不同评审者检查。</div></div>
+<details open><summary>中断后，如何确认进度可信</summary>
+<p>先恢复同一个需求，核对实际差异和任务版本。<code>verified</code> 表示当前记录已覆盖声明的检查。<code>stale</code> 表示代码、规格、依赖或工作目录有变化，需重验。<code>waiting</code> 等待前置任务。</p>
+<p><code>awaiting-peer</code> 仍缺独立意见，<code>incomplete</code> 缺证，<code>rework</code> 需要返工。确认所有在途工作后再分配下一批，避免重复写入。</p></details>
+<details open><summary>怎样判断协作真的有效</summary>
+<p>比较同类、同起点、同判据的样本，优先看漏验、回归和返工，再对比实际耗时、人工介入和消耗。只有一份通过意见不算整轮复核通过。脚本不能独立证明参与者身份，也无法推断没有记录的时间或费用。</p></details>
+<details open><summary>需不需要每次都说“开启 20 个专家”</summary>
+<p>不用。普通改动直接执行。复杂功能可安排一位协调者、若干互不冲突的实施者及两位独立评审者。文件重叠时先串行，多个视角也可以由一位协调者做自查，但必须如实标注。只要求技术方案时，讨论和交叉质疑完成后停止。</p></details>
+<details open><summary>怎样低成本验收第七阶段</summary>
+<p>在允许委派的普通项目会话里使用第 15 个场景。核对实际参与者、同版目标、独立返回和证据，再决定是否用于高风险需求。单独的只读评审不应写入项目记录。</p></details>
+</section>
+<footer><span>Codex 项目实践 · 2026 年 12 月 · 离线手册</span><a href="#top">回到顶部 ↑</a></footer></main>
+<div id="toast" role="status" hidden></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const cards=Array.from(document.querySelectorAll('article'));
+let filter='全部',timer;
+const categories=['全部',...new Set(cards.map(card=>card.dataset.group))];
+function refresh(){
+ const input=$('search').value.trim().toLowerCase();
+ let matches=0;
+ cards.forEach(card=>{
+  card.hidden=!((filter==='全部'||filter===card.dataset.group)&&card.textContent.toLowerCase().includes(input));
+  if(!card.hidden)matches++;
+ });
+ $('count').textContent=matches?'显示 '+matches+' / '+cards.length+' 个场景':'没有匹配项。请清空关键词或选择“全部”。';
+}
+categories.forEach((name,index)=>{
+ const btn=document.createElement('button');
+ btn.type='button';btn.textContent=name;btn.classList.toggle('active',index===0);
+ btn.setAttribute('aria-pressed',String(index===0));
+ btn.addEventListener('click',()=>{
+  filter=name;
+  Array.from($('filters').children).forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn));});
+  refresh();
+ });
+ $('filters').appendChild(btn);
+});
+$('search').addEventListener('input',refresh);refresh();
+const modes={
+ auto:'先核对目标项目和真实改动，按风险选择最短可验证流程。复杂任务使用完整 SDD，涉及资金、权限或数据迁移时增加异常验收和回退检查。',
+ readonly:'仅做只读评审。核对基线、现有约束和证据，按影响排序列出问题、反例、位置和最小验证建议。不改文件，不执行有外部副作用的操作。',
+ quick:'尽量做局部可逆调整，沿用项目样式和行为。若触及资金、权限或共享契约，先提高验证等级。',
+ standard:'按项目约定分批实施，明确验收条件和边界，优先复用现有组件及测试。涉及高风险时增加对应检查。',
+ full:'按完整 SDD 维护项目规格、计划、依赖和任务，先明确目标、非目标及通过判据，保留跨会话可核对的验收证据。',
+ high:'使用高风险 SDD，明确关键不变量、正常和异常用例、失败恢复及回退。按需声明架构或金融专项，资金相关仅用隔离数据。'
+};
+function build(){
+ const mode=$('mode').value, duo=$('independent').checked, read=mode==='readonly';
+ const head=read?(duo?'$multi-agent-review':'$code-review'):duo?'$engineering-workflow $multi-agent-review':mode==='quick'?'':'$engineering-workflow';
+ const request=$('request').value.trim()||'【写下要交付的行为、不能改变的规则及验收标准】';
+ const lines=[head,request,modes[mode]];
+ if(duo)lines.push((read?'':'需要独立评审的任务按完整或更高风险 SDD 声明 cross_review。写入范围有重叠时串行。')+'请实际安排两位未参与实现的 Agent，分别只读检查同版业务行为和异常风险。独立返回后汇总分歧和证据。不能委派时说明缺口，禁止以自查代替独立通过。');
+ if(!read)lines.push('完成授权范围内的实现、复核和验证。只询问无法查明且会改变结果的关键决策。报告实际测试、未覆盖项和剩余风险。不提交、不发布、不操作生产数据。');
+ $('built').textContent=lines.filter(Boolean).join('\n');
+}
+['mode','independent','request'].forEach(id=>$(id).addEventListener('input',build));
+build();
+function notice(message){
+ clearTimeout(timer);$('toast').textContent=message;$('toast').hidden=false;
+ timer=setTimeout(()=>$('toast').hidden=true,3000);
+}
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-copy]');if(!button)return;
+ const source=$(button.dataset.copy);
+ try{await navigator.clipboard.writeText(source.textContent);notice('提示词已复制');}
+ catch(error){
+  const selection=window.getSelection(),range=document.createRange();
+  range.selectNodeContents(source);selection.removeAllRanges();selection.addRange(range);
+  let copied=false;try{copied=document.execCommand('copy');}catch(ignored){}
+  if(copied){selection.removeAllRanges();notice('提示词已复制');}
+  else notice('已选中提示词，请使用系统复制功能');
+ }
+});
+document.documentElement.classList.add('js');
+})();
+</script>
+</body></html>
