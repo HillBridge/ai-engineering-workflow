@@ -8,7 +8,7 @@
 | [design-review](../skills/design-review/SKILL.md) | 业务目标、不可破坏的行为、选项与反例 | 只输出设计。采纳后交给 spec-writing。 |
 | [spec-writing](../skills/spec-writing/SKILL.md) | 将 REQ 编号绑定 TASK、实际文件、前置条件和检查项 | 模板由 sdd.py init 读取。草稿填完后用 resume。 |
 | [project-resume](../skills/project-resume/SKILL.md) | 有多个规格时按短名恢复，检查改动和阻塞 | 从项目根目录读取 sdd.py resume，不自动开始编码。 |
-| [feature-development](../skills/feature-development/SKILL.md) | 根据契约和验收条件做最小修改，补测试 | 交回变更范围与实现证据，复核之前重新取版本。 |
+| [feature-development](../skills/feature-development/SKILL.md) | 根据契约和验收条件做最小修改，按目标和风险验证 | 按任务规模交回变更和验证证据；需要同版复核时重新取版本。 |
 | [code-review](../skills/code-review/SKILL.md) | 检查差异与需求，给出可复现的行为影响 | 普通任务进入测试或返工。独立双评使用另一条路径。 |
 | [test-verification](../skills/test-verification/SKILL.md) | 记录命令、通过项、失败、跳过及未覆盖部分 | summarize.py 支持 Node TAP 和 Go JSON，其他工具按实际结果记录。 |
 | [architecture-review](../skills/architecture-review/SKILL.md) | 边界、兼容、隔离和恢复案例 | 专项标识 architecture，在常规验收通过后检查。 |

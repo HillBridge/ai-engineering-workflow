@@ -52,6 +52,7 @@ OLD_GUIDES = {
     "2a3565e0a7fdc82fdc0097c6adc7b07a7aed1fd5017bca1f27509f4a9957f9be",  # first five
     "0ba076ec457cab25fade5dbe6d8604f90d393c685d0bedd6b6194d4bc0dee603",  # seven with SDD
     "eb7a8978ab05722b92d81ec27f8c79925437b5460586c0eab6e1840993fed7f1",  # twelve with specialist reviews
+    "fe8e3009b4064c077b252786056228f26dcb61d557be00f6d45d83e23412efa6",  # 1.0.0 with thirteen skills
 }
 
 

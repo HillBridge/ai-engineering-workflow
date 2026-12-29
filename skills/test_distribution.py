@@ -86,7 +86,7 @@ class DistributionTests(unittest.TestCase):
                 digest.update(hashlib.sha256(path.read_bytes()).digest())
         manifest["hashes"]["engineering-workflow"] = digest.hexdigest()
         manifest["version"] = "0.9.0"
-        guide = "".join(s for s in manifest["added"].splitlines(True)
+        guide = "".join(s for s in (HERE / "_guidance_1_0_0.fixture").read_text(encoding="utf-8").splitlines(True)
                         if not s.startswith("- 明确要求多 Agent"))
         self.guide.write_text(guide)
         manifest["added"] = guide

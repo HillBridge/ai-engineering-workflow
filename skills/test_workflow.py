@@ -12,6 +12,7 @@ import unittest
 
 
 HERE = Path(__file__).resolve().parent
+PREVIOUS_GUIDANCE = (HERE / "_guidance_1_0_0.fixture").read_text(encoding="utf-8")
 decide = runpy.run_path(str(HERE / "engineering-workflow/scripts/next_step.py"))["decide"]
 summarize = runpy.run_path(str(HERE / "test-verification/scripts/summarize.py"))["summarize"]
 
@@ -152,6 +153,32 @@ class Installation(unittest.TestCase):
         self.setup_action("uninstall")
         self.assertEqual(list(self.root.iterdir()), [])
 
+    def test_upgrade_previous_guidance_preserves_personal_settings(self):
+        self.guide.write_text("personal settings")
+        self.setup_action("install")
+        state = self.codex / "engineering-workflow-install.json"
+        record = json.loads(state.read_text())
+        current = record["added"]
+        old = "\n\n" + PREVIOUS_GUIDANCE
+        tail = "\n# personal follow-up\n"
+        self.guide.write_text("personal settings" + old + tail)
+        record["added"] = old
+        setup = runpy.run_path(str(HERE / "setup.py"))
+        for name in ("engineering-workflow", "feature-development", "test-verification"):
+            installed = self.root / name
+            entry = installed / "SKILL.md"
+            entry.write_text(entry.read_text() + "\nprevious managed fixture\n")
+            record["hashes"][name] = setup["fingerprint"](installed)
+        state.write_text(json.dumps(record))
+
+        self.setup_action("upgrade")
+        self.assertEqual(self.guide.read_text(), "personal settings" + current + tail)
+        for name in ("engineering-workflow", "feature-development", "test-verification"):
+            self.assertEqual((self.root / name / "SKILL.md").read_bytes(),
+                             (HERE / name / "SKILL.md").read_bytes())
+        self.setup_action("uninstall")
+        self.assertEqual(self.guide.read_text(), "personal settings" + tail)
+
     def test_seven_skill_guide_and_managed_upgrade(self):
         self.guide.write_text("personal settings")
         shutil.copytree(HERE / "design-review", self.root / "design-review")
@@ -159,8 +186,8 @@ class Installation(unittest.TestCase):
         state = self.codex / "engineering-workflow-install.json"
         record = json.loads(state.read_text())
         original = record["added"]
-        old = "".join(line for line in original.splitlines(keepends=True)
-                      if not line.startswith(("- 跨模块或迁移", "- 历史经验用", "- 明确要求多 Agent")))
+        old = "\n\n" + "".join(line for line in PREVIOUS_GUIDANCE.splitlines(keepends=True)
+                                if not line.startswith(("- 跨模块或迁移", "- 历史经验用", "- 明确要求多 Agent")))
         self.guide.write_text("personal settings" + old)
         record["added"] = old
         for name in ("architecture-review", "financial-review", "release-review",
@@ -191,8 +218,8 @@ class Installation(unittest.TestCase):
         self.setup_action("install")
         state = self.codex / "engineering-workflow-install.json"
         record = json.loads(state.read_text())
-        old = "".join(line for line in record["added"].splitlines(keepends=True)
-                      if not line.startswith("- 明确要求多 Agent"))
+        old = "\n\n" + "".join(line for line in PREVIOUS_GUIDANCE.splitlines(keepends=True)
+                                if not line.startswith("- 明确要求多 Agent"))
         record["added"] = old
         self.guide.write_text("Personal settings" + old)
         record["created"].remove("multi-agent-review")
